@@ -36,7 +36,7 @@
       "telephone": "0634567890",
       "email": "sofia.dubois@example.com",
       "date_souhaitee": "2027-01-18T14:00:00+01:00",
-      "message": "Est-ce que le studio est meublé ?",
+      "message": "Y a-t-il un garage avec la maison ?",
       "statut": "en_attente",
       "created_at": "2026-12-11T11:05:00+01:00"
     }
