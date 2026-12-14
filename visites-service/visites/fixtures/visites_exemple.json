@@ -1,0 +1,86 @@
+[
+  {
+    "model": "visites.demandevisite",
+    "pk": 1,
+    "fields": {
+      "bien_id": 1,
+      "nom": "Camille Martin",
+      "telephone": "0612345678",
+      "email": "camille.martin@example.com",
+      "date_souhaitee": "2027-01-12T10:00:00+01:00",
+      "message": "Bonjour, je souhaite visiter cet appartement le matin si possible.",
+      "statut": "envoyee",
+      "created_at": "2026-12-10T09:15:00+01:00"
+    }
+  },
+  {
+    "model": "visites.demandevisite",
+    "pk": 2,
+    "fields": {
+      "bien_id": 1,
+      "nom": "Lucas Bernard",
+      "telephone": "0623456789",
+      "email": "lucas.bernard@example.com",
+      "date_souhaitee": "2027-01-14T17:30:00+01:00",
+      "message": "",
+      "statut": "envoyee",
+      "created_at": "2026-12-10T18:40:00+01:00"
+    }
+  },
+  {
+    "model": "visites.demandevisite",
+    "pk": 3,
+    "fields": {
+      "bien_id": 2,
+      "nom": "Sofia Dubois",
+      "telephone": "0634567890",
+      "email": "sofia.dubois@example.com",
+      "date_souhaitee": "2027-01-18T14:00:00+01:00",
+      "message": "Est-ce que le studio est meublé ?",
+      "statut": "en_attente",
+      "created_at": "2026-12-11T11:05:00+01:00"
+    }
+  },
+  {
+    "model": "visites.demandevisite",
+    "pk": 4,
+    "fields": {
+      "bien_id": 3,
+      "nom": "Karim Haddad",
+      "telephone": "0645678901",
+      "email": "karim.haddad@example.com",
+      "date_souhaitee": "2027-01-20T11:00:00+01:00",
+      "message": "Nous sommes deux à vouloir visiter.",
+      "statut": "echec",
+      "created_at": "2026-12-12T15:20:00+01:00"
+    }
+  },
+  {
+    "model": "visites.demandevisite",
+    "pk": 5,
+    "fields": {
+      "bien_id": 4,
+      "nom": "Emma Lefebvre",
+      "telephone": "0656789012",
+      "email": "emma.lefebvre@example.com",
+      "date_souhaitee": "2027-02-02T09:30:00+01:00",
+      "message": "Je suis disponible toute la semaine.",
+      "statut": "envoyee",
+      "created_at": "2026-12-13T08:50:00+01:00"
+    }
+  },
+  {
+    "model": "visites.demandevisite",
+    "pk": 6,
+    "fields": {
+      "bien_id": 2,
+      "nom": "Nathan Roux",
+      "telephone": "0667890123",
+      "email": "nathan.roux@example.com",
+      "date_souhaitee": "2027-02-05T16:00:00+01:00",
+      "message": "",
+      "statut": "en_attente",
+      "created_at": "2026-12-14T10:30:00+01:00"
+    }
+  }
+]
