@@ -119,7 +119,7 @@ immo-microservices/
 ## Milestones (grading ladder from the assignment)
 
 - [x] **10/20** — Biens service: Dockerfile, image on Docker Hub, Kubernetes Deployment + Service on Minikube
-- [ ] **12/20** — Gateway: Ingress, then Istio Gateway + VirtualService
+- [x] **12/20** — Gateway: Ingress, then Istio Gateway + VirtualService
 - [ ] **14/20** — Visites (+ Notifications) deployed and linked; full scenario works through the gateway
 - [ ] **16/20** — PostgreSQL in the cluster with a PersistentVolume; data survives pod deletion
 - [ ] **18/20** — Security: RBAC, Istio strict mTLS + AuthorizationPolicy, HTTPS on the gateway, Docker Hub 2FA + tokens, image scan (Trivy), cluster scan (kube-bench / Kubescape)
