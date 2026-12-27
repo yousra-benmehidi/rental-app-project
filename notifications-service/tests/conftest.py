@@ -1,6 +1,12 @@
 import pytest
+from rest_framework.test import APIClient
 
 from notifications.models import Notification
+
+
+@pytest.fixture
+def api_client():
+    return APIClient()
 
 
 @pytest.fixture
