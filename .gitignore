@@ -17,3 +17,6 @@ staticfiles/
 
 # Node (optional frontend)
 node_modules/
+
+# Uploaded media
+media/
