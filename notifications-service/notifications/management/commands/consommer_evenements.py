@@ -3,6 +3,7 @@
 Run only one at a time: at start-up it takes back everything left in progress.
 """
 import logging
+import signal
 import time
 
 import redis
@@ -18,6 +19,8 @@ class Command(BaseCommand):
     help = "Read the visite_demandee events from Redis and create the notifications."
 
     def handle(self, *args, **options):
+        # Kubernetes stops a container with SIGTERM: treat it like Ctrl+C.
+        signal.signal(signal.SIGTERM, signal.default_int_handler)
         # The socket must wait longer than BLMOVE (5 s).
         client = redis.Redis.from_url(settings.REDIS_URL, socket_timeout=10)
         try:
