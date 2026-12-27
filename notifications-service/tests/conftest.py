@@ -2,6 +2,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from notifications.models import Notification
+from notifications.serializers import EvenementSerializer
 
 
 @pytest.fixture
@@ -51,3 +52,11 @@ def evenement():
             "message": "Disponible plutôt l'après-midi.",
         },
     }
+
+
+@pytest.fixture
+def donnees(evenement):
+    """The data of the event, after the serializer checked it."""
+    serializer = EvenementSerializer(data=evenement)
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data["donnees"]
