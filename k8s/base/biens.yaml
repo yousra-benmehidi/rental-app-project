@@ -29,6 +29,13 @@ spec:
                 secretKeyRef:
                   name: biens-secret
                   key: SECRET_KEY
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: biens-secret
+                  key: DATABASE_URL
+            - name: SEED_DATA
+              value: "true"
           readinessProbe:
             httpGet:
               path: /health

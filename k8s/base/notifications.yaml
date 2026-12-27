@@ -22,19 +22,17 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
-        fsGroup: 10001 # lets this user write in the shared volume
-      # SQLite file shared by the containers, until PostgreSQL (16/20).
-      volumes:
-        - name: data
-          emptyDir: {}
-      # Runs first and must finish: the tables exist before the others start.
+      # Runs first and must finish: the tables exist in PostgreSQL before the others start.
       initContainers:
         - name: migrate
           image: youssbenm/immo-notifications:1.0
           command: ["python", "manage.py", "migrate", "--noinput"]
           env: &env
             - name: DATABASE_URL
-              value: sqlite:////data/db.sqlite3
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-secret
+                  key: DATABASE_URL
             - name: REDIS_URL
               value: redis://redis:6379/0
             - name: SECRET_KEY
@@ -42,9 +40,6 @@ spec:
                 secretKeyRef:
                   name: notifications-secret
                   key: SECRET_KEY
-          volumeMounts: &volumeMounts
-            - name: data
-              mountPath: /data
           resources: &resources
             requests:
               cpu: 50m
@@ -60,7 +55,6 @@ spec:
           ports:
             - containerPort: 8000
           env: *env
-          volumeMounts: *volumeMounts
           readinessProbe:
             httpGet:
               path: /health
@@ -80,7 +74,6 @@ spec:
           image: youssbenm/immo-notifications:1.0
           command: ["python", "manage.py", "consommer_evenements"]
           env: *env
-          volumeMounts: *volumeMounts
           resources: *resources
           securityContext: *securityContext
 ---
