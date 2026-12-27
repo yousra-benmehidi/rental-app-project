@@ -35,7 +35,13 @@ def test_invalid_value_refused(make_notification, field, value):
         make_notification(**{field: value})
 
 
+def test_same_visite_refused_twice(make_notification):
+    make_notification(visite_id=12)
+    with pytest.raises(ValidationError):
+        make_notification(visite_id=12)
+
+
 def test_most_recent_first(make_notification):
-    first = make_notification()
-    second = make_notification()
+    first = make_notification(visite_id=1)
+    second = make_notification(visite_id=2)
     assert list(Notification.objects.all()) == [second, first]

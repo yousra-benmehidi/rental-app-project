@@ -11,7 +11,8 @@ class Notification(models.Model):
         ECHEC = "echec", "Échec"
 
     # Plain integer, not a foreign key: the visit lives in the Visites service.
-    visite_id = models.PositiveIntegerField()
+    # Unique: an event received twice must not create two notifications.
+    visite_id = models.PositiveIntegerField(unique=True)
     destinataire = models.EmailField()
     # Longer than Bien.titre (255) because the subject adds text around it.
     sujet = models.CharField(max_length=300)
