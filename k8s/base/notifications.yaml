@@ -1,0 +1,99 @@
+# One pod, two containers from the same image: the API and the event reader.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications
+  labels:
+    app: notifications
+spec:
+  replicas: 1
+  # Stop the old pod before starting the new one: only one event reader at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: notifications
+  template:
+    metadata:
+      labels:
+        app: notifications
+        version: v1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001 # lets this user write in the shared volume
+      # SQLite file shared by the containers, until PostgreSQL (16/20).
+      volumes:
+        - name: data
+          emptyDir: {}
+      # Runs first and must finish: the tables exist before the others start.
+      initContainers:
+        - name: migrate
+          image: youssbenm/immo-notifications:1.0
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          env: &env
+            - name: DATABASE_URL
+              value: sqlite:////data/db.sqlite3
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-secret
+                  key: SECRET_KEY
+          volumeMounts: &volumeMounts
+            - name: data
+              mountPath: /data
+          resources: &resources
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext: &securityContext
+            allowPrivilegeEscalation: false
+      containers:
+        - name: api
+          image: youssbenm/immo-notifications:1.0
+          ports:
+            - containerPort: 8000
+          env: *env
+          volumeMounts: *volumeMounts
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources: *resources
+          securityContext: *securityContext
+        # No probe: if the command crashes, Kubernetes restarts the container.
+        - name: consumer
+          image: youssbenm/immo-notifications:1.0
+          command: ["python", "manage.py", "consommer_evenements"]
+          env: *env
+          volumeMounts: *volumeMounts
+          resources: *resources
+          securityContext: *securityContext
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications
+  labels:
+    app: notifications
+spec:
+  selector:
+    app: notifications
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
