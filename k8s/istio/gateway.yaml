@@ -25,6 +25,16 @@ spec:
   http:
     - match:
         - uri:
+            prefix: /api/notifications
+      rewrite:
+        uri: /notifications
+      route:
+        - destination:
+            host: notifications
+            port:
+              number: 8000
+    - match:
+        - uri:
             prefix: /api/biens
       rewrite:
         uri: /biens

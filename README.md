@@ -18,7 +18,9 @@ istioctl install --set profile=demo -y
 kubectl label namespace default istio-injection=enabled
 
 kubectl create secret generic biens-secret "--from-literal=SECRET_KEY=<longue-chaine-aleatoire>"
+kubectl create secret generic notifications-secret "--from-literal=SECRET_KEY=<autre-chaine-aleatoire>"
 
+kubectl apply -f k8s/redis/
 kubectl apply -f k8s/base/
 kubectl apply -f k8s/istio/
 ```
@@ -27,7 +29,7 @@ kubectl apply -f k8s/istio/
 
 ```bash
 minikube start
-kubectl get pods      # attendre 2/2 Running
+kubectl get pods      # attendre que tout soit Running (2/2, et 3/3 pour notifications)
 minikube tunnel       # à laisser ouvert dans un second terminal
 ```
 
