@@ -6,8 +6,8 @@ Nov 14, 2026 · @youss
 
 On construit une application immobilière (vente et location) sous forme de trois microservices Python — **Biens**, **Visites**, **Notifications** — déployés sur Kubernetes, et on monte les paliers de notation un par un. Date limite de rendu pour le Master MLSD : Jan 3, 2027.
 
-- **Personne A (Youss)** gère le service Biens et la partie cluster : Docker Hub, manifestes Kubernetes, gateway, service mesh, cloud.
-- **Personne B (binôme)** gère les services Visites et Notifications et la partie applicative : code base de données (SQLAlchemy), RBAC et sécurité des images, envoi d'email réel et front end optionnel.
+- **Personne A (Youss)** gère les services Biens et Notifications et la partie cluster : Docker Hub, manifestes Kubernetes, gateway, service mesh, cloud.
+- **Personne B (binôme)** gère le service Visites (y compris son appel à Notifications) et la partie applicative : code base de données (SQLAlchemy), RBAC et sécurité des images, envoi d'email réel et front end optionnel.
 - Chacun relit les pull requests de l'autre, prend les captures d'écran au fur et à mesure, et fait ses propres Google labs (ils sont notés individuellement).
 
 Chaque palier ci-dessous liste les tâches de A, de B et des deux, puis un critère « Terminé quand ». Ne commencez pas un palier avant que le critère du précédent soit validé : le premier critère de notation est l'intégration complète des technologies, donc un 14/20 qui marche vaut mieux qu'un 18/20 cassé.
@@ -155,11 +155,11 @@ Le PDF ne demande que deux services ; Notifications est un troisième service qu
 - [ ] Ajouter une gateway interne ou des DestinationRules pour le trafic entre services, en s'inspirant de l'exemple rentalservice
 - [ ] Bonus mesh qui valent une capture : une politique de retry et de timeout sur l'appel Visites → Biens, et le tableau de bord Kiali avec le graphe des appels
 
-**Personne B — Service Notifications**
+**Personne A — Service Notifications**
 
 - [ ] Coder Notifications avec FastAPI : `POST /notifications` reçoit la demande + le bien + l'email du vendeur et construit le texte du récapitulatif, `GET /notifications` renvoie l'historique
 - [ ] Mode simulé : écrire le récapitulatif dans les logs (`logging`, structuré) et le garder en mémoire, statut `envoyee`
-- [ ] Dans Visites : après l'enregistrement d'une demande, appeler Notifications ; si Notifications échoue, garder la demande avec le statut `echec` au lieu de la perdre
+- [ ] **(Personne B)** Dans Visites : après l'enregistrement d'une demande, appeler Notifications ; si Notifications échoue, garder la demande avec le statut `echec` au lieu de la perdre
 - [ ] Tests, Dockerfile, push de `<user>/immo-notifications:1.0`, manifestes Deployment + Service
 
 **Les deux**
@@ -250,7 +250,7 @@ Il reste six semaines. Les dates laissent une marge avant Noël, et vous pouvez 
 | Nov 18, 2026 | Étape 0 — mise en place, contrats figés | Les deux |
 | Nov 23, 2026 | 10/20 — Biens sur Minikube | A (code), B (K8s) |
 | Nov 30, 2026 | 12/20 — gateway | A (gateway), B (code Visites) |
-| Dec 7, 2026 | 14/20 — services reliés, scénario fonctionnel | A (routage), B (Notifications) |
+| Dec 7, 2026 | 14/20 — services reliés, scénario fonctionnel | A (routage, Notifications), B (Visites) |
 | Dec 14, 2026 | 16/20 — PostgreSQL + persistance | B (code), A (cluster) |
 | Dec 20, 2026 | 18/20 — sécurité | A (mTLS, HTTPS), B (RBAC, images) |
 | Dec 24, 2026 | 20/20 — cloud, email réel, brouillon du rapport | A (cloud), B (email, front) |

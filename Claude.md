@@ -129,8 +129,8 @@ Work milestone by milestone: don't start the next one until the current one is w
 
 ## Team split
 
-- **Person A (Youss)**: Biens service, Docker Hub, Kubernetes manifests, gateway, Istio, mTLS / HTTPS, cloud.
-- **Person B (partner)**: Visites and Notifications services, database code, RBAC and image security, real email, optional front end.
+- **Person A (Youss)**: Biens and Notifications services, Docker Hub, Kubernetes manifests, gateway, Istio, mTLS / HTTPS, cloud.
+- **Person B (partner)**: Visites service (including its call to Notifications), database code, RBAC and image security, real email, optional front end.
 
 ## Useful commands
 
