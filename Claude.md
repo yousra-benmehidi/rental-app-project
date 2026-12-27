@@ -152,9 +152,9 @@ docker exec redis redis-cli LRANGE visites:evenements 0 -1   # waiting events
 
 # kubernetes
 minikube start
-kubectl apply -f k8s/base/
+kubectl apply -f k8s/redis/ -f k8s/base/
 kubectl get pods,svc
-kubectl logs deploy/notifications
+kubectl logs deploy/notifications -c consumer   # the event reader (-c api for the API)
 minikube tunnel            # expose the Istio ingress gateway
 
 # end-to-end check
