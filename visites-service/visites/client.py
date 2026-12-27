@@ -1,7 +1,9 @@
-"""Appels de Visites vers les autres services (Biens et Notifications)."""
+"""Appels de Visites vers les autres services : Biens (HTTP) et Notifications (événement Redis)."""
+import json
 import logging
 
 import httpx
+import redis
 from django.conf import settings
 from django.utils import timezone
 
@@ -9,6 +11,9 @@ logger = logging.getLogger(__name__)
 
 # Si l'autre service ne répond pas en 3 secondes, on abandonne.
 TIMEOUT = 3.0
+
+# Nom de la liste Redis où Visites dépose ses événements.
+LISTE_EVENEMENTS = "visites:evenements"
 
 
 class BienIntrouvable(Exception):
@@ -52,8 +57,7 @@ def _date_iso(date):
 
 
 def notifier(demande, bien):
-    """Envoie la demande à Notifications. Renvoie True si elle répond 201, False sinon."""
-    url = f"{settings.NOTIFICATIONS_URL}/notifications"
+    """Dépose l'événement 'visite_demandee' dans Redis. Renvoie True si c'est fait, False sinon."""
     corps = {
         "visite_id": demande.id,
         "bien": {
@@ -72,17 +76,17 @@ def notifier(demande, bien):
         "date_souhaitee": _date_iso(demande.date_souhaitee),
         "message": demande.message or "",
     }
+    evenement = {
+        "type": "visite_demandee",
+        "date": _date_iso(timezone.now()),
+        "donnees": corps,
+    }
     try:
-        reponse = httpx.post(url, json=corps, timeout=TIMEOUT)
-    except httpx.RequestError:
-        logger.exception("event=notification_unreachable demande_id=%s", demande.id)
-        return False
-
-    if reponse.status_code != 201:
-        logger.error(
-            "event=notification_failed demande_id=%s status=%s",
-            demande.id,
-            reponse.status_code,
+        connexion = redis.Redis.from_url(
+            settings.REDIS_URL, socket_timeout=TIMEOUT, socket_connect_timeout=TIMEOUT
         )
+        connexion.rpush(LISTE_EVENEMENTS, json.dumps(evenement))
+    except redis.RedisError:
+        logger.exception("event=event_not_published demande_id=%s", demande.id)
         return False
     return True

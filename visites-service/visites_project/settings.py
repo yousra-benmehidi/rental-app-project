@@ -75,4 +75,4 @@ SPECTACULAR_SETTINGS = {
 }
 
 BIENS_URL = os.environ.get("BIENS_URL", "http://localhost:8001")
-NOTIFICATIONS_URL = os.environ.get("NOTIFICATIONS_URL", "http://localhost:8002")
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")

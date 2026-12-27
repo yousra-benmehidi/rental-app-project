@@ -8,3 +8,4 @@ pytest==9.2.0
 pytest-django==4.14.0
 httpx==0.28.1
 respx==0.23.1
+redis==8.2.1

@@ -20,14 +20,14 @@ spec:
         runAsUser: 10001
       containers:
         - name: visites
-          image: sarahaziri/immo-visites:1.4
+          image: sarahaziri/immo-visites:1.5
           ports:
             - containerPort: 8000
           env:
             - name: BIENS_URL
               value: http://biens:8000
-            - name: NOTIFICATIONS_URL
-              value: http://notifications:8000
+            - name: REDIS_URL
+              value: redis://redis:6379/0
             - name: DEBUG
               value: "false"
             - name: SECRET_KEY
