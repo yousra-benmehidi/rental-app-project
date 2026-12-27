@@ -3,6 +3,7 @@ import logging
 
 import httpx
 from django.conf import settings
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -43,22 +44,45 @@ def verifier_bien(bien_id):
     return bien
 
 
+def _date_iso(date):
+    """Date au format ISO avec décalage horaire, ex. 2027-01-10T14:00:00+01:00."""
+    if timezone.is_naive(date):
+        date = timezone.make_aware(date)
+    return timezone.localtime(date).isoformat(timespec="seconds")
+
+
 def notifier(demande, bien):
-    """Envoie la notification au vendeur. Renvoie True si ça a marché, False sinon."""
+    """Envoie la demande à Notifications. Renvoie True si elle répond 201, False sinon."""
     url = f"{settings.NOTIFICATIONS_URL}/notifications"
     corps = {
-        "type": "demande_visite",
-        "destinataire": bien.get("vendeur_email"),
-        "sujet": f"Demande de visite pour : {bien.get('titre')}",
-        "message": (
-            f"{demande.nom} ({demande.email}, {demande.telephone}) "
-            f"souhaite visiter le bien n°{demande.bien_id}."
-        ),
+        "visite_id": demande.id,
+        "bien": {
+            "id": bien.get("id"),
+            "titre": bien.get("titre"),
+            "ville": bien.get("ville"),
+            "prix_label": bien.get("prix_label"),
+            "vendeur_nom": bien.get("vendeur_nom"),
+            "vendeur_email": bien.get("vendeur_email"),
+        },
+        "client": {
+            "nom": demande.nom,
+            "telephone": demande.telephone,
+            "email": demande.email,
+        },
+        "date_souhaitee": _date_iso(demande.date_souhaitee),
+        "message": demande.message or "",
     }
     try:
         reponse = httpx.post(url, json=corps, timeout=TIMEOUT)
-        reponse.raise_for_status()
-    except httpx.HTTPError:
-        logger.exception("event=notification_failed demande_id=%s", demande.id)
+    except httpx.RequestError:
+        logger.exception("event=notification_unreachable demande_id=%s", demande.id)
+        return False
+
+    if reponse.status_code != 201:
+        logger.error(
+            "event=notification_failed demande_id=%s status=%s",
+            demande.id,
+            reponse.status_code,
+        )
         return False
     return True

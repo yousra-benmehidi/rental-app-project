@@ -101,3 +101,30 @@ def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok"}
+
+@pytest.mark.django_db
+@respx.mock
+def test_notification_contient_le_contrat(client):
+    import json
+
+    respx.get(f"{BIENS}/biens/1").mock(return_value=httpx.Response(200, json=BIEN_DISPONIBLE))
+    route = respx.post(f"{NOTIFS}/notifications").mock(return_value=httpx.Response(201, json={}))
+    r = client.post("/visites", DONNEES, format="json")
+    assert r.status_code == 201
+
+    corps = json.loads(route.calls.last.request.content)
+    assert set(corps) == {"visite_id", "bien", "client", "date_souhaitee", "message"}
+    assert corps["bien"]["vendeur_email"] == "vendeur@example.com"
+    assert corps["client"]["nom"] == "Test"
+    assert corps["date_souhaitee"].startswith("2037-03-01T10:00:00")
+    assert corps["date_souhaitee"].endswith("+01:00")
+
+
+@pytest.mark.django_db
+@respx.mock
+def test_notification_non_201_garde_la_demande(client):
+    respx.get(f"{BIENS}/biens/1").mock(return_value=httpx.Response(200, json=BIEN_DISPONIBLE))
+    respx.post(f"{NOTIFS}/notifications").mock(return_value=httpx.Response(500))
+    r = client.post("/visites", DONNEES, format="json")
+    assert r.status_code == 201
+    assert r.json()["statut"] == "echec"
