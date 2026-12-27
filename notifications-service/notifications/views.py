@@ -2,11 +2,21 @@ import logging
 
 from django.db import connection
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import generics, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from .models import Notification
+from .serializers import NotificationSerializer
+
 logger = logging.getLogger(__name__)
+
+
+class NotificationListView(generics.ListAPIView):
+    """History of the notifications, most recent first (read only)."""
+
+    queryset = Notification.objects.all()
+    serializer_class = NotificationSerializer
 
 
 @extend_schema(exclude=True)

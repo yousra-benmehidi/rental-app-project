@@ -1,5 +1,7 @@
-"""Check the events read from Redis (format described in docs/api.md)."""
+"""Check the events read from Redis, and format the API responses (see docs/api.md)."""
 from rest_framework import serializers
+
+from .models import Notification
 
 
 class BienSerializer(serializers.Serializer):
@@ -32,3 +34,20 @@ class EvenementSerializer(serializers.Serializer):
     type = serializers.ChoiceField(choices=["visite_demandee"])
     date = serializers.DateTimeField()
     donnees = DonneesSerializer()
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    """Response of GET /notifications."""
+
+    class Meta:
+        model = Notification
+        fields = [
+            "id",
+            "visite_id",
+            "destinataire",
+            "sujet",
+            "contenu",
+            "canal",
+            "statut",
+            "sent_at",
+        ]
