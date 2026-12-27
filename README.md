@@ -33,6 +33,16 @@ minikube tunnel       # à laisser ouvert dans un second terminal
 
 L'API répond sur <http://127.0.0.1/api/biens>. Pour arrêter : `minikube stop`.
 
+## Gateway
+
+Istio (`k8s/istio/`) est la gateway active. Alternative Ingress NGINX, sur <http://localhost:8080/api/biens> :
+
+```bash
+minikube addons enable ingress
+kubectl apply -f k8s/gateway/
+kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
+```
+
 ## Documentation
 
 - [Contrat d'API](docs/api.md)
