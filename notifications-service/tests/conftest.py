@@ -24,3 +24,30 @@ def make_notification():
         return Notification.objects.create(**{**data, **overrides})
 
     return _make
+
+
+@pytest.fixture
+def evenement():
+    """Valid visite_demandee event, as published by Visites."""
+    return {
+        "type": "visite_demandee",
+        "date": "2027-01-04T10:29:58+01:00",
+        "donnees": {
+            "visite_id": 12,
+            "bien": {
+                "id": 3,
+                "titre": "Studio proche tramway",
+                "ville": "Lyon",
+                "prix_label": "520 € / mois",
+                "vendeur_nom": "Thomas Roux",
+                "vendeur_email": "thomas.roux@example.com",
+            },
+            "client": {
+                "nom": "Dina Benali",
+                "telephone": "0612345678",
+                "email": "dina@example.com",
+            },
+            "date_souhaitee": "2027-01-10T14:00:00+01:00",
+            "message": "Disponible plutôt l'après-midi.",
+        },
+    }
