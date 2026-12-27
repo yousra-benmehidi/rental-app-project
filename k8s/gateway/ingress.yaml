@@ -1,0 +1,20 @@
+# Quick gateway: /api/biens... is forwarded to the biens service as /biens...
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: immo-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/(biens.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: biens
+                port:
+                  number: 8000

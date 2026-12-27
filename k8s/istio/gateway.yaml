@@ -1,0 +1,44 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: immo-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: immo-routes
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - immo-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /api/biens
+      rewrite:
+        uri: /biens
+      route:
+        - destination:
+            host: biens
+            port:
+              number: 8000
+    # CSS/JS of the browsable API pages; no rewrite, Django serves /static itself.
+    - match:
+        - uri:
+            prefix: /static
+      route:
+        - destination:
+            host: biens
+            port:
+              number: 8000

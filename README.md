@@ -1,1 +1,43 @@
-# Immo Microservices
+# Rental App : plateforme immobilière en microservices
+
+Application de vente et de location de biens, en microservices Python (Django) déployés avec Docker, Kubernetes et Istio.
+Projet de programmation distribuée, Master MLSD, Université Paris Cité.
+
+## Prérequis
+
+Git, Docker Desktop, kubectl, Minikube et istioctl (Windows : `winget install Istio.Istio`).
+
+## Première installation
+
+Depuis la racine du dépôt, avec Docker Desktop démarré :
+
+```bash
+minikube start --driver=docker --cpus=4 --memory=4096
+
+istioctl install --set profile=demo -y
+kubectl label namespace default istio-injection=enabled
+
+kubectl create secret generic biens-secret "--from-literal=SECRET_KEY=<longue-chaine-aleatoire>"
+
+kubectl apply -f k8s/base/
+kubectl apply -f k8s/istio/
+```
+
+## Lancer le projet
+
+```bash
+minikube start
+kubectl get pods      # attendre 2/2 Running
+minikube tunnel       # à laisser ouvert dans un second terminal
+```
+
+L'API répond sur <http://127.0.0.1/api/biens>. Pour arrêter : `minikube stop`.
+
+## Documentation
+
+- [Contrat d'API](docs/api.md)
+- [Captures d'écran par palier](docs/screenshots/)
+
+## Équipe
+
+Yousra Benmehidi et Sarah Aziri
