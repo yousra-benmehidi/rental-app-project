@@ -52,3 +52,8 @@ spec:
             host: biens
             port:
               number: 8000
+    - route:
+        - destination:
+            host: frontend
+            port:
+              number: 80
