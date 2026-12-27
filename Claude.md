@@ -8,7 +8,7 @@ University project for the Distributed Programming module (Master MLSD, Universi
 A real estate app for **sale and rental** of properties, built as **Python microservices** on **Docker + Kubernetes**.
 
 Grading rewards, in order: full integration of as many technologies as possible (web services, Docker, Kubernetes, gateway, service mesh, DB, security, cloud), then code quality, then features, then front-end presentation.
-**Submission deadline: 27 December 2026.** Deliverables: this GitHub repo, a short report with screenshots, and each member's Google labs screenshots.
+**Submission deadline: 3 January 2027.** Deliverables: this GitHub repo, a short report with screenshots, and each member's Google labs screenshots.
 
 When in doubt, prefer a working, well-integrated setup over extra features.
 
@@ -118,8 +118,8 @@ immo-microservices/
 
 ## Milestones (grading ladder from the assignment)
 
-- [ ] **10/20** — Biens service: Dockerfile, image on Docker Hub, Kubernetes Deployment + Service on Minikube
-- [ ] **12/20** — Gateway: Ingress, then Istio Gateway + VirtualService
+- [x] **10/20** — Biens service: Dockerfile, image on Docker Hub, Kubernetes Deployment + Service on Minikube
+- [x] **12/20** — Gateway: Ingress, then Istio Gateway + VirtualService
 - [ ] **14/20** — Visites (+ Notifications) deployed and linked; full scenario works through the gateway
 - [ ] **16/20** — PostgreSQL in the cluster with a PersistentVolume; data survives pod deletion
 - [ ] **18/20** — Security: RBAC, Istio strict mTLS + AuthorizationPolicy, HTTPS on the gateway, Docker Hub 2FA + tokens, image scan (Trivy), cluster scan (kube-bench / Kubescape)

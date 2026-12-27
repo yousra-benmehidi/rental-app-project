@@ -4,7 +4,7 @@ Nov 14, 2026 · @youss
 
 ## Vue d'ensemble
 
-On construit une application immobilière (vente et location) sous forme de trois microservices Python — **Biens**, **Visites**, **Notifications** — déployés sur Kubernetes, et on monte les paliers de notation un par un. Date limite de rendu pour le Master MLSD : Dec 27, 2026.
+On construit une application immobilière (vente et location) sous forme de trois microservices Python — **Biens**, **Visites**, **Notifications** — déployés sur Kubernetes, et on monte les paliers de notation un par un. Date limite de rendu pour le Master MLSD : Jan 3, 2027.
 
 - **Personne A (Youss)** gère le service Biens et la partie cluster : Docker Hub, manifestes Kubernetes, gateway, service mesh, cloud.
 - **Personne B (binôme)** gère les services Visites et Notifications et la partie applicative : code base de données (SQLAlchemy), RBAC et sécurité des images, envoi d'email réel et front end optionnel.
@@ -254,7 +254,7 @@ Il reste six semaines. Les dates laissent une marge avant Noël, et vous pouvez 
 | Dec 14, 2026 | 16/20 — PostgreSQL + persistance | B (code), A (cluster) |
 | Dec 20, 2026 | 18/20 — sécurité | A (mTLS, HTTPS), B (RBAC, images) |
 | Dec 24, 2026 | 20/20 — cloud, email réel, brouillon du rapport | A (cloud), B (email, front) |
-| Dec 27, 2026 | Email de rendu envoyé | Les deux |
+| Jan 3, 2027 | Email de rendu envoyé | Les deux |
 
 ### Ce qu'il faut envoyer (Master MLSD)
 
