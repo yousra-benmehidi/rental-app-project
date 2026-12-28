@@ -17,9 +17,9 @@ minikube start --driver=docker --cpus=4 --memory=4096
 istioctl install --set profile=demo -y
 kubectl label namespace default istio-injection=enabled
 
-kubectl create secret generic biens-secret "--from-literal=SECRET_KEY=<longue-chaine-aleatoire>"
-kubectl create secret generic notifications-secret "--from-literal=SECRET_KEY=<autre-chaine-aleatoire>"
+# Créer les Secrets : voir la section « Base de données PostgreSQL et Secrets » plus bas
 
+kubectl apply -f k8s/db/
 kubectl apply -f k8s/redis/
 kubectl apply -f k8s/base/
 kubectl apply -f k8s/istio/
@@ -44,6 +44,44 @@ minikube addons enable ingress
 kubectl apply -f k8s/gateway/
 kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
 ```
+
+## Base de données PostgreSQL et Secrets
+
+Une seule instance PostgreSQL 16 tourne dans le cluster (StatefulSet, volume persistant de 1 Go, manifestes dans `k8s/db/`).
+Elle contient **une base par service**, chacune avec son propre utilisateur :
+
+| Service | Base | Utilisateur |
+| --- | --- | --- |
+| Biens | `biens_db` | `biens_user` |
+| Visites | `visites_db` | `visites_user` |
+| Notifications | `notifications_db` | `notifications_user` |
+
+Les services ne lisent jamais la base d'un autre : ils communiquent par leurs API et par Redis.
+
+### Créer les Secrets (aucun mot de passe n'est dans Git)
+
+À faire **avant** `kubectl apply -f k8s/db/`. Remplacer les valeurs `<...>` par de vrais mots de passe.
+Le mot de passe d'un utilisateur dans `DATABASE_URL` doit être le même que dans `postgres-secret`.
+
+```bash
+kubectl create secret generic postgres-secret "--from-literal=POSTGRES_USER=postgres" "--from-literal=POSTGRES_PASSWORD=<mdp-admin>" "--from-literal=BIENS_DB_PASSWORD=<mdp-biens>" "--from-literal=VISITES_DB_PASSWORD=<mdp-visites>" "--from-literal=NOTIFICATIONS_DB_PASSWORD=<mdp-notifications>"
+
+kubectl create secret generic biens-secret "--from-literal=SECRET_KEY=<chaine-aleatoire>" "--from-literal=DATABASE_URL=postgres://biens_user:<mdp-biens>@postgres:5432/biens_db"
+kubectl create secret generic visites-secret "--from-literal=SECRET_KEY=<chaine-aleatoire>" "--from-literal=DATABASE_URL=postgres://visites_user:<mdp-visites>@postgres:5432/visites_db"
+kubectl create secret generic notifications-secret "--from-literal=SECRET_KEY=<chaine-aleatoire>" "--from-literal=DATABASE_URL=postgres://notifications_user:<mdp-notifications>@postgres:5432/notifications_db"
+```
+
+Les mots de passe sont appliqués à la **première** création du volume. Pour les changer ensuite, il faut supprimer le StatefulSet puis le volume (`kubectl delete pvc data-postgres-0`) et réappliquer `k8s/db/`.
+
+### Vérifier la persistance
+
+```bash
+kubectl delete pod postgres-0
+kubectl get pods -w     # attendre postgres-0 en 1/1 Running
+kubectl exec postgres-0 -- psql -U postgres -d visites_db -c "SELECT count(*) FROM visites_demandevisite;"
+```
+
+Le nombre de lignes reste identique : les données sont sur le volume, pas dans le pod. Captures dans `docs/screenshots/16-postgresql/`.
 
 ## Documentation
 
