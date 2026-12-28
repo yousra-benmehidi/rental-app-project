@@ -20,7 +20,7 @@ spec:
         runAsUser: 101
       containers:
         - name: frontend
-          image: sarahaziri/immo-frontend:1.0
+          image: sarahaziri/immo-frontend:1.1
           ports:
             - containerPort: 8080
           readinessProbe:
