@@ -71,7 +71,16 @@ kubectl create secret generic visites-secret "--from-literal=SECRET_KEY=<chaine-
 kubectl create secret generic notifications-secret "--from-literal=SECRET_KEY=<chaine-aleatoire>" "--from-literal=DATABASE_URL=postgres://notifications_user:<mdp-notifications>@postgres:5432/notifications_db"
 ```
 
-Les mots de passe sont appliqués à la **première** création du volume. Pour les changer ensuite, il faut supprimer le StatefulSet puis le volume (`kubectl delete pvc data-postgres-0`) et réappliquer `k8s/db/`.
+Les mots de passe ne sont appliqués par PostgreSQL qu'à la **première** création du volume. Pour les changer ensuite **sans perdre les données**, les modifier dans PostgreSQL puis mettre à jour les Secrets et redémarrer les services :
+
+```bash
+kubectl exec postgres-0 -- psql -U postgres -c "ALTER ROLE biens_user PASSWORD '<nouveau-mdp-biens>';"
+# idem pour visites_user, notifications_user et postgres
+# puis recréer les Secrets (mêmes commandes qu'au-dessus, avec "--dry-run=client -o yaml | kubectl apply -f -")
+kubectl rollout restart deploy/biens deploy/visites deploy/notifications
+```
+
+Générer des mots de passe aléatoires : `python -c "import secrets; print(secrets.token_hex(16))"`.
 
 ### Vérifier la persistance
 
