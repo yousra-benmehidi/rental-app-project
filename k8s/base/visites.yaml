@@ -18,6 +18,8 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+      serviceAccountName: sa-visites
+      automountServiceAccountToken: false
       containers:
         - name: visites
           image: sarahaziri/immo-visites:1.6
