@@ -22,7 +22,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: visites
-          image: sarahaziri/immo-visites:1.6
+          image: sarahaziri/immo-visites:1.7
           ports:
             - containerPort: 8000
           env:

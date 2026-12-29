@@ -33,6 +33,19 @@ spec:
             host: notifications
             port:
               number: 8000
+    # Visit requests of one bien: served by Visites. Must stay before /api/biens.
+    - match:
+        - uri:
+            regex: /api/biens/[0-9]+/visites
+      rewrite:
+        uriRegexRewrite: # remove /api, keep the rest
+          match: ^/api(/.*)$
+          rewrite: \1
+      route:
+        - destination:
+            host: visites
+            port:
+              number: 8000
     - match:
         - uri:
             prefix: /api/biens

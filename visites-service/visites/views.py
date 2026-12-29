@@ -52,7 +52,7 @@ class VisiteListCreateView(generics.ListCreateAPIView):
         return Response(self.get_serializer(demande).data, status=status.HTTP_201_CREATED)
 
 
-class VisiteDetailView(generics.RetrieveUpdateDestroyAPIView):
+class VisiteDetailView(generics.RetrieveAPIView):
     queryset = DemandeVisite.objects.all()
     serializer_class = DemandeVisiteSerializer
 
