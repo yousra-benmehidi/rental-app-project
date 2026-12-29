@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Creates the self-signed HTTPS certificate of the gateway, as the Secret "immo-tls".
+# Usage: certificat-https.sh [PUBLIC_IP]   (PUBLIC_IP: address of the gateway in the cloud)
 # The private key only exists in the cluster: it is never written in the repository.
 set -euo pipefail
 
+names="DNS:localhost, IP:127.0.0.1${1:+, IP:$1}"
 folder="$(mktemp -d)"
 trap 'rm -rf "$folder"' EXIT
 cd "$folder"
 
-cat > openssl.cnf <<'CONF'
+cat > openssl.cnf <<CONF
 [req]
 prompt = no
 distinguished_name = name
@@ -15,7 +17,7 @@ x509_extensions = extensions
 [name]
 CN = localhost
 [extensions]
-subjectAltName = DNS:localhost, IP:127.0.0.1
+subjectAltName = $names
 basicConstraints = critical, CA:FALSE
 extendedKeyUsage = serverAuth
 CONF

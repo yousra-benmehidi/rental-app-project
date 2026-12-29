@@ -148,6 +148,7 @@ Le nombre de lignes reste identique : les données sont sur le volume, pas dans 
 ## Documentation
 
 - [Contrat d'API](docs/api.md)
+- [Déploiement sur Google Cloud](docs/deploiement-gke.md)
 - [Captures d'écran par palier](docs/screenshots/)
 
 ## Équipe
