@@ -13,6 +13,13 @@ spec:
       labels:
         app: postgres
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # "postgres" user of the official image
+        runAsGroup: 999
+        fsGroup: 999 # lets this user write in the persistent volume
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: sa-postgres
       automountServiceAccountToken: false
       containers:
@@ -36,6 +43,23 @@ spec:
               command: ["pg_isready", "-U", "postgres"]
             initialDelaySeconds: 10
             periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
       volumes:
         - name: init
           configMap:

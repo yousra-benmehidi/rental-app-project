@@ -18,6 +18,9 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: sa-frontend
       automountServiceAccountToken: false
       containers:
@@ -46,6 +49,8 @@ spec:
               memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
 ---
 apiVersion: v1
 kind: Service

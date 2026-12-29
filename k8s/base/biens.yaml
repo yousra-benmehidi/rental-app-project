@@ -18,11 +18,14 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: sa-biens
       automountServiceAccountToken: false
       containers:
         - name: biens
-          image: youssbenm/immo-biens:1.0
+          image: youssbenm/immo-biens:1.1
           ports:
             - containerPort: 8000
           env:
@@ -59,6 +62,8 @@ spec:
               memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
 ---
 apiVersion: v1
 kind: Service

@@ -19,6 +19,9 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 999 # "redis" user of the official image
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: sa-redis
       automountServiceAccountToken: false
       containers:
@@ -45,6 +48,8 @@ spec:
               memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
 ---
 apiVersion: v1
 kind: Service

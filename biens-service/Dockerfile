@@ -9,7 +9,9 @@ WORKDIR /app
 
 # Dependencies first: this layer is cached until requirements.txt changes.
 COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt
+# pip is only needed for the build: removing it also removes its vulnerabilities (Trivy).
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip
 
 COPY . .
 
