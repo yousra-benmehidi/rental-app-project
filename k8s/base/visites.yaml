@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: visites
+  labels:
+    app: visites
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: visites
+  template:
+    metadata:
+      labels:
+        app: visites
+        version: v1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      serviceAccountName: sa-visites
+      automountServiceAccountToken: false
+      containers:
+        - name: visites
+          image: sarahaziri/immo-visites:1.6
+          ports:
+            - containerPort: 8000
+          env:
+            - name: BIENS_URL
+              value: http://biens:8000
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            - name: DEBUG
+              value: "false"
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: visites-secret
+                  key: SECRET_KEY
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: visites-secret
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: visites
+  labels:
+    app: visites
+spec:
+  selector:
+    app: visites
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

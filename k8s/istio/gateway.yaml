@@ -43,6 +43,16 @@ spec:
             host: biens
             port:
               number: 8000
+    - match:
+        - uri:
+            prefix: /api/visites
+      rewrite:
+        uri: /visites
+      route:
+        - destination:
+            host: visites
+            port:
+              number: 8000
     # CSS/JS of the browsable API pages; no rewrite, Django serves /static itself.
     - match:
         - uri:
