@@ -23,6 +23,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
       # Runs first and must finish: the tables exist in PostgreSQL before the others start.
+      serviceAccountName: sa-notifications
+      automountServiceAccountToken: false
       initContainers:
         - name: migrate
           image: youssbenm/immo-notifications:1.0
