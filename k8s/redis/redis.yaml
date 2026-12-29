@@ -19,6 +19,8 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 999 # "redis" user of the official image
+      serviceAccountName: sa-redis
+      automountServiceAccountToken: false
       containers:
         - name: redis
           image: redis:7-alpine
