@@ -19,6 +19,7 @@ kubectl label namespace default istio-injection=enabled
 
 # Créer les Secrets : voir la section « Base de données PostgreSQL et Secrets » plus bas
 
+kubectl apply -f k8s/security/   # en premier : les pods utilisent ces ServiceAccounts
 kubectl apply -f k8s/db/
 kubectl apply -f k8s/redis/
 kubectl apply -f k8s/base/
