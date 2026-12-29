@@ -76,6 +76,28 @@ kubectl run hors-mesh --rm -i --restart=Never --image=curlimages/curl:8.11.1 --l
 kubectl exec deploy/visites -c visites -- python -c "import httpx; print(httpx.get('http://biens:8000/biens/1').status_code, httpx.get('http://notifications:8000/notifications').status_code)"
 ```
 
+## Scans de sécurité
+
+Images avec [Trivy](https://trivy.dev), cluster avec [Kubescape](https://github.com/kubescape/kubescape/releases) (référentiels NSA et MITRE) :
+
+```bash
+docker run --rm aquasec/trivy:0.77.0 image --scanners vuln --ignore-unfixed youssbenm/immo-biens:1.1
+docker run --rm aquasec/trivy:0.77.0 image --scanners vuln --ignore-unfixed youssbenm/immo-notifications:1.1
+
+kubescape scan framework nsa,mitre --include-namespaces default --keep-local
+```
+
+Résultats du 29 décembre 2026 :
+
+| Scan | Avant | Après | Correction |
+| --- | --- | --- | --- |
+| Biens, failles corrigeables | 13 (1 critique, 1 haute) | 0 | Django 6.1.4, pip retiré de l'image (1.1) |
+| Notifications, failles corrigeables | 13 (1 critique, 1 haute) | 0 | idem |
+| Kubescape, score global | 64 % | 70 % | PostgreSQL non-root et limité, `capabilities` retirées, `seccomp` activé |
+
+Il reste 235 failles par image dans les paquets Debian de `python:3.12-slim`, dont 53 hautes et aucune critique : aucun correctif n'est encore publié.
+Pour Kubescape, il reste surtout les systèmes de fichiers en écriture, l'absence de NetworkPolicy et les rôles internes de Kubernetes et d'Istio.
+
 ## Base de données PostgreSQL et Secrets
 
 Une seule instance PostgreSQL 16 tourne dans le cluster (StatefulSet, volume persistant de 1 Go, manifestes dans `k8s/db/`).

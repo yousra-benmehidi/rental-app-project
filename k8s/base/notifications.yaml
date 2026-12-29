@@ -22,12 +22,15 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       # Runs first and must finish: the tables exist in PostgreSQL before the others start.
       serviceAccountName: sa-notifications
       automountServiceAccountToken: false
       initContainers:
         - name: migrate
-          image: youssbenm/immo-notifications:1.0
+          image: youssbenm/immo-notifications:1.1
           command: ["python", "manage.py", "migrate", "--noinput"]
           env: &env
             - name: DATABASE_URL
@@ -51,9 +54,11 @@ spec:
               memory: 256Mi
           securityContext: &securityContext
             allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
       containers:
         - name: api
-          image: youssbenm/immo-notifications:1.0
+          image: youssbenm/immo-notifications:1.1
           ports:
             - containerPort: 8000
           env: *env
@@ -73,7 +78,7 @@ spec:
           securityContext: *securityContext
         # No probe: if the command crashes, Kubernetes restarts the container.
         - name: consumer
-          image: youssbenm/immo-notifications:1.0
+          image: youssbenm/immo-notifications:1.1
           command: ["python", "manage.py", "consommer_evenements"]
           env: *env
           resources: *resources
