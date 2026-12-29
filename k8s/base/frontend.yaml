@@ -18,6 +18,8 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
+      serviceAccountName: sa-frontend
+      automountServiceAccountToken: false
       containers:
         - name: frontend
           image: sarahaziri/immo-frontend:1.1
