@@ -1,0 +1,138 @@
+# Who may call whom. Callers are identified by their ServiceAccount (k8s/security/rbac.yaml),
+# which mTLS proves. Everything that is not allowed below is refused.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: default
+spec: {}
+---
+# Biens: the gateway, and Visites only to read a property.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: biens
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: biens
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+      to:
+        - operation:
+            ports: ["8000"]
+    - from:
+        - source:
+            principals: ["cluster.local/ns/default/sa/sa-visites"]
+      to:
+        - operation:
+            ports: ["8000"]
+            methods: ["GET"]
+            paths: ["/biens/*"]
+---
+# Visites: only the gateway, to read or create requests.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: visites
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: visites
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+      to:
+        - operation:
+            ports: ["8000"]
+            methods: ["GET", "HEAD", "OPTIONS", "POST"]
+---
+# Notifications: only the gateway, read only. Visites goes through Redis, never here.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: notifications
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: notifications
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+      to:
+        - operation:
+            ports: ["8000"]
+            methods: ["GET", "HEAD", "OPTIONS"]
+---
+# Front end: only the gateway. This is the container port, not the Service port (80).
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: frontend
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+      to:
+        - operation:
+            ports: ["8080"]
+            methods: ["GET", "HEAD"]
+---
+# PostgreSQL: the three services that have a database.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: postgres
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: postgres
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/default/sa/sa-biens
+              - cluster.local/ns/default/sa/sa-visites
+              - cluster.local/ns/default/sa/sa-notifications
+      to:
+        - operation:
+            ports: ["5432"]
+---
+# Redis: Visites publishes the events, Notifications reads them.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: redis
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: redis
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/default/sa/sa-visites
+              - cluster.local/ns/default/sa/sa-notifications
+      to:
+        - operation:
+            ports: ["6379"]

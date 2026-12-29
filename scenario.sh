@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Replays Dina's scenario end to end, through the gateway.
-# Usage: ./scenario.sh   (needs "minikube tunnel", or GATEWAY_URL=http://localhost:8080)
+# Usage: ./scenario.sh   (needs "minikube tunnel", or GATEWAY_URL=https://localhost:8443)
 set -euo pipefail
 
-URL="${GATEWAY_URL:-http://localhost}"
+URL="${GATEWAY_URL:-https://localhost}"
 DATE="$(($(date +%Y) + 1))-06-15T14:00:00+02:00"   # always in the future
 
+# -k: the certificate is self-signed.
 # call METHOD PATH [JSON] : sets $STATUS (HTTP code) and $BODY
 call() {
-  local args=(-s -m 10 -w '\n%{http_code}' -X "$1")
+  local args=(-s -k -m 10 -w '\n%{http_code}' -X "$1")
   [ $# -ge 3 ] && args+=(-H 'Content-Type: application/json' -d "$3")
   local answer
   answer="$(curl "${args[@]}" "$URL$2")" || { echo "Gateway unreachable: $URL"; exit 1; }
