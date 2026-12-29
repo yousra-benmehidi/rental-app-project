@@ -20,6 +20,7 @@ kubectl label namespace default istio-injection=enabled
 # Créer les Secrets : voir la section « Base de données PostgreSQL et Secrets » plus bas
 
 kubectl apply -f k8s/security/   # en premier : les pods utilisent ces ServiceAccounts
+bash k8s/security/certificat-https.sh   # certificat HTTPS de la gateway (Git Bash sous Windows)
 kubectl apply -f k8s/db/
 kubectl apply -f k8s/redis/
 kubectl apply -f k8s/base/
@@ -34,7 +35,9 @@ kubectl get pods      # attendre que tout soit Running (2/2, et 3/3 pour notific
 minikube tunnel       # à laisser ouvert dans un second terminal
 ```
 
-L'API répond sur <http://127.0.0.1/api/biens>. Pour arrêter : `minikube stop`.
+Le site répond sur <https://localhost> et l'API sur <https://localhost/api/biens>. Le certificat est auto-signé : le navigateur affiche un avertissement à accepter. Pour arrêter : `minikube stop`.
+
+`./scenario.sh` rejoue le scénario complet à travers la gateway.
 
 ## Gateway
 
@@ -44,6 +47,33 @@ Istio (`k8s/istio/`) est la gateway active. Alternative Ingress NGINX, sur <http
 minikube addons enable ingress
 kubectl apply -f k8s/gateway/
 kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
+```
+
+Cette alternative ne marche plus avec le mTLS strict, car NGINX n'est pas dans le mesh. Pour la montrer, retirer d'abord `k8s/istio/peer-authentication.yaml` et `k8s/istio/authorization-policies.yaml` avec `kubectl delete -f`.
+
+## Sécurité du réseau
+
+- **HTTPS** : la gateway chiffre le trafic avec le navigateur, et `http://` est redirigé vers `https://`.
+- **mTLS strict** (`k8s/istio/peer-authentication.yaml`) : les pods refusent tout trafic non chiffré ou venant d'un pod hors du mesh.
+- **AuthorizationPolicy** (`k8s/istio/authorization-policies.yaml`) : tout est interdit sauf ces appels, vérifiés par le ServiceAccount de l'appelant :
+
+| Destination | Appelants autorisés |
+| --- | --- |
+| Biens | gateway ; Visites (`GET /biens/...` seulement) |
+| Visites | gateway (lecture et création) |
+| Notifications | gateway (lecture seule) |
+| Front end | gateway |
+| PostgreSQL | Biens, Visites, Notifications |
+| Redis | Visites, Notifications |
+
+Vérifier :
+
+```bash
+# Pod hors du mesh : connexion coupée (mTLS strict)
+kubectl run hors-mesh --rm -i --restart=Never --image=curlimages/curl:8.11.1 --labels=sidecar.istio.io/inject=false -- -sS -m 5 http://biens:8000/biens
+
+# Visites peut lire un bien, mais pas appeler Notifications (403)
+kubectl exec deploy/visites -c visites -- python -c "import httpx; print(httpx.get('http://biens:8000/biens/1').status_code, httpx.get('http://notifications:8000/notifications').status_code)"
 ```
 
 ## Base de données PostgreSQL et Secrets

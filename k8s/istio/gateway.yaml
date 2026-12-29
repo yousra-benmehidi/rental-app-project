@@ -12,6 +12,18 @@ spec:
         protocol: HTTP
       hosts:
         - "*"
+      tls:
+        httpsRedirect: true # http:// answers 301 to https://
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - "*"
+      tls:
+        mode: SIMPLE
+        minProtocolVersion: TLSV1_2
+        credentialName: immo-tls # created by k8s/security/certificat-https.sh
 ---
 apiVersion: networking.istio.io/v1
 kind: VirtualService
