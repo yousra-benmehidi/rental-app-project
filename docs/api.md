@@ -28,6 +28,10 @@ Une demande de visite a les champs `id`, `bien_id`, `nom`, `telephone`, `email`,
 | `GET /visites/{id}` | Détail d'une demande |
 | `GET /biens/{id}/visites` | Demandes pour un bien |
 
+Une demande ne peut être ni modifiée ni supprimée par l'API : `PUT`, `PATCH` et `DELETE` renvoient `405`.
+
+`date_souhaitee` est acceptée au format `JJ/MM/AAAA hh:mm` (heure de Paris) ou ISO 8601. Dans les réponses, `date_souhaitee` et `created_at` sont au format `JJ/MM/AAAA hh:mm`.
+
 Pour créer une demande, Visites demande d'abord à Biens si le bien existe et s'il est disponible, puis enregistre la demande (`en_attente`) et publie l'événement `visite_demandee` dans Redis. Le statut devient `envoyee` si l'événement est publié, ou `echec` si Redis est injoignable. Dans les deux cas, la demande est gardée et la réponse est `201`.
 
 `envoyee` veut donc dire que la demande est transmise à Notifications. Le résultat de l'envoi au vendeur se trouve dans le `statut` de la notification.
@@ -112,5 +116,6 @@ Au démarrage, Notifications reprend d'abord les événements restés dans `noti
 | --- | --- |
 | 400 | Données invalides, par exemple une `date_souhaitee` qui n'est pas dans le futur |
 | 404 | Bien ou demande introuvable |
+| 405 | Méthode non permise, par exemple `DELETE /visites/{id}` |
 | 409 | Le bien n'est pas disponible |
 | 503 | Biens est injoignable |

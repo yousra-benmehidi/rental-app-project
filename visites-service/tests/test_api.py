@@ -146,6 +146,30 @@ def test_liste_des_visites_d_un_bien(client):
 
 
 @pytest.mark.django_db
+def test_detail_d_une_demande(client):
+    demande = DemandeVisite.objects.create(
+        bien_id=2, nom="A", telephone="1", email="a@a.fr",
+        date_souhaitee="2037-03-01T10:00:00Z",
+    )
+    r = client.get(f"/visites/{demande.id}")
+    assert r.status_code == 200
+    assert r.json()["bien_id"] == 2
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("methode", ["put", "patch", "delete"])
+def test_demande_en_lecture_seule_405(client, methode):
+    demande = DemandeVisite.objects.create(
+        bien_id=2, nom="A", telephone="1", email="a@a.fr",
+        date_souhaitee="2037-03-01T10:00:00Z",
+    )
+    r = getattr(client, methode)(f"/visites/{demande.id}", DONNEES, format="json")
+    assert r.status_code == 405
+    demande.refresh_from_db()
+    assert demande.bien_id == 2
+
+
+@pytest.mark.django_db
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
