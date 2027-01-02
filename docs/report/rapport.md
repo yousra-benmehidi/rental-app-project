@@ -163,7 +163,19 @@ Les mesures et leurs preuves sont détaillées dans la section 3.
 
 Le déploiement sur Google Kubernetes Engine **n'est pas réalisé**. Un guide et un script de création des Secrets sont préparés sur la branche `cloud-gke`. Parmi les compléments du dernier palier, le front end React est en place.
 
-> **À compléter :** une capture du site (liste des biens et formulaire de visite).
+**Le site, à travers la gateway.** Le certificat étant auto-signé, le navigateur affiche « Not secure ».
+
+![Page d'accueil](../screenshots/20-cloud/home.png)
+
+![Liste des biens](../screenshots/20-cloud/biens.png)
+
+![Locations disponibles à Lyon](../screenshots/20-cloud/biensfiltre.png)
+
+![Détail d'un bien](../screenshots/20-cloud/bien.png)
+
+![Formulaire de demande de visite](../screenshots/20-cloud/visiteform.png)
+
+![Confirmation de la demande](../screenshots/20-cloud/formsent.png)
 
 ## 3. Sécurité
 
@@ -243,7 +255,13 @@ Les images Python gardent des failles dans les paquets Debian de `python:3.12-sl
 
 Le score global est passé de **64 % à 70 %** après avoir fait tourner PostgreSQL sans droits root, limité ses ressources, retiré les capacités et activé `seccomp`. Il reste surtout les systèmes de fichiers en écriture, l'absence de NetworkPolicy et les rôles internes de Kubernetes et d'Istio.
 
-> **À compléter :** capture du résultat Kubescape.
+Ces scores datent du scan du 29 décembre 2026. Un nouveau scan, le 2 janvier 2027 sur un autre poste, le confirme avec **70,53 %** au global (NSA 68,42 ; MITRE 62,35) et aucune ressource en échec de niveau critique.
+
+![Kubescape : lancement et scores](../screenshots/18-securite/Kubescape1.png)
+
+![Kubescape : contrôles en échec](../screenshots/18-securite/Kubescape2.png)
+
+![Kubescape : score global](../screenshots/18-securite/Kubescape3.png)
 
 ## 4. Répartition du travail
 
